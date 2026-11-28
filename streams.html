@@ -916,15 +916,35 @@ const API = "https://api.ppv.st/api/streams";
 let matches = [];
 let mode = "all";
 
-/* Source 2 (matchora) */
-const api2Url = () => "https://matchora.to/api/v1/schedule?watchable=1&date=" + date;
+/* Matchora API failover: try the last working domain first, then the other. */
+const MATCHORA_HOSTS = ["matchora.st", "matchora.pro"];
+let matchoraHost = MATCHORA_HOSTS[0];
+
+async function fetchMatchora(path, options = {}) {
+  const hosts = [matchoraHost, ...MATCHORA_HOSTS.filter(host => host !== matchoraHost)];
+  let lastError;
+
+  for (const host of hosts) {
+    try {
+      const res = await fetch(`https://${host}${path}`, options);
+      if (!res.ok) throw new Error(`${host} returned HTTP ${res.status}`);
+      matchoraHost = host;
+      return await res.json();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError || new Error("Both Matchora domains are unavailable");
+}
+
+/* Source 2 (Matchora) */
 let source = 1;
 let matches2 = [];
 let loaded2 = false;
 let sport = "all";
 
-/* Live TV (matchora channels) */
-const API3 = "https://matchora.to/api/v1/channels";
+/* Live TV (Matchora channels) */
 let channels = [];
 let loaded3 = false;
 let country = "all";
@@ -1504,8 +1524,10 @@ window.addEventListener("popstate", () => {
 /* ── SOURCE 2 LOAD ── */
 async function loadMatches2() {
   try {
-    const res = await fetch(api2Url(), { cache: "no-store" });
-    const data = await res.json();
+    const data = await fetchMatchora(
+      "/api/v1/schedule?watchable=1&date=" + encodeURIComponent(date),
+      { cache: "no-store" }
+    );
 
     matches2 = (data.events || [])
       .filter(e => !e.finished)
@@ -1589,8 +1611,7 @@ function countryName(code) {
 
 async function loadChannels() {
   try {
-    const res = await fetch(API3);
-    const data = await res.json();
+    const data = await fetchMatchora("/api/v1/channels");
 
     channels = (data.channels || []).map(c => ({
       _fk: "tv:" + (c.name || "Channel"),

@@ -535,11 +535,11 @@ main{position:relative}
 
 
 <script>
+const params=new URLSearchParams(location.search);
 const TMDB_KEY="12955008668c12c07496b04132f9ce44";
 const VIDARIUM="https://vidarium.st";
 const TWOEMBED="https://www.2embed.cc";
 let activeSource=params.get("source")==="2embed"?"2embed":"vidarium";
-const params=new URLSearchParams(location.search);
 const type=params.get("type")==="tv"?"tv":"movie";
 const id=params.get("id")||params.get("tmdb")||params.get("imdb");
 const title=params.get("title")||"Now Playing";

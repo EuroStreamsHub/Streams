@@ -1206,6 +1206,7 @@ function formatKickoff(ts) {
 
 /* ── FAVOURITES / SAVED STATE ── */
 const FAV_KEY = "sh_favs";
+const TEAM_FAV_KEY = "sh_team_favs";
 const STATE_KEY = "sh_state";
 
 let favs = new Set();
@@ -1214,6 +1215,10 @@ try {
 } catch (e) {}
 
 const isFav = m => favs.has(m._fk);
+let teamFavs = new Set();
+try { teamFavs = new Set(JSON.parse(localStorage.getItem(TEAM_FAV_KEY) || "[]")); } catch (e) {}
+const teamsOf = m => String(m.name || "").split(/\\s+vs\\s+/i).map(x => x.trim()).filter(Boolean);
+const followsTeam = m => teamsOf(m).some(t => teamFavs.has(t.toLowerCase()));
 const favCmp = (a, b) => (isFav(b) ? 1 : 0) - (isFav(a) ? 1 : 0);
 
 function toggleFav(m) {
@@ -1390,6 +1395,28 @@ function buildMatchCard(m) {
     </div>
   `;
 
+  const teams = teamsOf(m);
+  if (teams.length === 2) {
+    const followRow = document.createElement("div");
+    followRow.className = "team-follow-row";
+    teams.forEach(team => {
+      const key = team.toLowerCase(), followed = teamFavs.has(key);
+      const button = document.createElement("button");
+      button.type = "button"; button.className = "team-follow" + (followed ? " active" : "");
+      button.textContent = (followed ? "★ " : "☆ ") + team;
+      button.setAttribute("aria-pressed", String(followed));
+      button.setAttribute("aria-label", (followed ? "Unfollow " : "Follow ") + team);
+      button.onclick = event => {
+        event.stopPropagation();
+        if (teamFavs.has(key)) teamFavs.delete(key); else teamFavs.add(key);
+        try { localStorage.setItem(TEAM_FAV_KEY, JSON.stringify([...teamFavs])); } catch (e) {}
+        lastKey = "";
+        render();
+      };
+      followRow.appendChild(button);
+    });
+    card.querySelector(".card-body").appendChild(followRow);
+  }
   const sources = getSources(m);
   card.onclick = () => openPlayer(name, sources);
   return card;
@@ -1433,6 +1460,7 @@ function render() {
   /* favourites first, then live, then by kickoff */
   list.sort((a, b) =>
     favCmp(a, b) ||
+    ((followsTeam(b) ? 1 : 0) - (followsTeam(a) ? 1 : 0)) ||
     ((isLive(a) ? 0 : 1) - (isLive(b) ? 0 : 1)) ||
     (Number(a.starts_at || 0) - Number(b.starts_at || 0))
   );

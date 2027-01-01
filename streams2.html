@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SPORT HUB | Football Streams</title>
+<title>STREAM HUB | Football Streams</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
   *, *::before, *::after {
@@ -723,6 +723,101 @@
     }
   }
 
+
+/* STREAM HUB 2027 — shared visual system */
+:root{
+  --red:#ff557d;--gold:#ffdd78;--blue:#9b75ff;--amber:#ffb86b;--green:#56e39b;
+  --bg:#09090d;--surface:#12121a;--surface2:#191925;
+  --border:rgba(255,255,255,.09);--text:#f6f5fa;--muted:#9695a5;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(112,72,190,.17),transparent 34rem),
+    radial-gradient(ellipse at 92% 30%,rgba(255,65,112,.08),transparent 30rem),
+    var(--bg);
+  color:var(--text);
+}
+header,nav{
+  background:rgba(9,9,13,.84)!important;
+  border-bottom:1px solid var(--border)!important;
+  box-shadow:0 12px 40px rgba(0,0,0,.12);
+  backdrop-filter:blur(20px)!important;
+}
+.logo{
+  font-family:'Space Grotesk',sans-serif!important;
+  font-size:1.16rem!important;font-weight:700;letter-spacing:.15em!important;
+}
+.logo span{color:var(--pink,#ff557d)!important}
+.back,.filter-btn,.src-btn,.type-btn,.ep-btn,.card-link{
+  border-radius:10px!important;
+  transition:transform .2s,background .2s,border-color .2s!important;
+}
+.back{
+  background:rgba(255,255,255,.055)!important;
+  border:1px solid var(--border)!important;
+  color:var(--text)!important;padding:9px 14px!important;
+}
+.back:hover,.filter-btn:hover,.src-btn:hover,.type-btn:hover,.ep-btn:hover{background:rgba(155,117,255,.14)!important;border-color:rgba(155,117,255,.42)!important}
+button,select,input{font-family:'DM Sans',sans-serif}
+input,select{
+  color:var(--text)!important;background:rgba(255,255,255,.055)!important;
+  border:1px solid var(--border)!important;border-radius:10px!important;
+}
+input::placeholder{color:#777687!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b99aff;outline-offset:3px}
+main{position:relative}
+.section-head h2,.title-wrap h1,.player-title,.channels-label,.section-title{
+  font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.04em;
+}
+.section-head em{color:#b99aff!important}
+.grid{gap:16px!important}
+.poster,.card-poster-wrap,.card-poster{
+  border-radius:14px;
+}
+.poster{border:1px solid var(--border);box-shadow:0 14px 36px rgba(0,0,0,.22)}
+.rating-badge,.badge-live,.badge-soon,.badge-upcoming,.badge-q,.content-label{
+  border-radius:999px!important;
+}
+.type-toggle,.filters,.source-bar,.stats-bar,.controls-row{
+  border-color:var(--border)!important;
+}
+.type-btn.active,.filter-btn.active,.src-btn.active,.ep-btn.active{
+  background:linear-gradient(110deg,#805de0,#d94f82)!important;
+  border-color:transparent!important;color:#fff!important;
+}
+.card,.match-card,.channel-card,.event-card{
+  border-color:var(--border)!important;border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--surface)!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.16);
+}
+.card:hover,.match-card:hover,.channel-card:hover,.event-card:hover{border-color:rgba(185,154,255,.38)!important;transform:translateY(-2px)}
+.state-msg{color:var(--muted)!important}
+.spinner{border-color:rgba(255,255,255,.1)!important;border-top-color:#b99aff!important}
+.player-wrap{
+  border:1px solid var(--border)!important;border-radius:18px!important;
+  overflow:hidden;background:#050508!important;box-shadow:0 24px 70px rgba(0,0,0,.32);
+}
+.aspect{background:#050508!important}
+.title-wrap{width:min(1100px,92%)!important}
+.title-wrap h1{font-size:clamp(1.8rem,4vw,3rem)!important}
+.content-label{background:rgba(155,117,255,.13)!important;color:#c5afff!important;border:1px solid rgba(155,117,255,.28)}
+.series-section,.channels-wrap{
+  border:1px solid var(--border)!important;border-radius:16px!important;
+  background:rgba(18,18,26,.78)!important;padding:20px!important;
+}
+.ep-btn{border:1px solid var(--border)!important;background:rgba(255,255,255,.045)!important;color:var(--text)!important}
+.player-top{border-bottom-color:var(--border)!important}
+.loader{background:rgba(5,5,8,.78)!important}
+@media(max-width:700px){
+  header,nav{gap:9px!important;padding-left:4%!important;padding-right:4%!important}
+  .logo{font-size:1rem!important}
+  .grid{gap:12px!important}
+  .player-wrap{border-radius:0!important}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
 </style>
 </head>
 
@@ -735,7 +830,7 @@
   </a>
 
   <div class="logo">
-    SPORT<span>HUB</span>
+    STREAM<span>HUB</span>
   </div>
 
   <div class="search-wrap">

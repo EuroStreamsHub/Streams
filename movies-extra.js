@@ -4,8 +4,15 @@
  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(_){return[]}};
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
  const section=document.querySelector('.section-head'),grid=document.getElementById('grid');if(!section||!grid)return;
- const shelves=document.createElement('div');shelves.className='movie-shelves';section.insertAdjacentElement('afterend',shelves);
- const href=x=>'moviesviewer.html?type='+encodeURIComponent(x.type)+'&id='+encodeURIComponent(x.id)+'&title='+encodeURIComponent(x.title||'Now Playing')+(x.type==='tv'?'&season='+encodeURIComponent(x.season||1)+'&episode='+encodeURIComponent(x.episode||1):'');
+ const genreRow=document.createElement('div');genreRow.className='genre-row';genreRow.innerHTML='<label for="genreFilter">Browse by genre</label><select id="genreFilter"><option value="">All genres</option></select>';section.insertAdjacentElement('afterend',genreRow);
+ const genreFilter=genreRow.querySelector('select');
+ const shelves=document.createElement('div');shelves.className='movie-shelves';genreRow.insertAdjacentElement('afterend',shelves);
+ const TMDB_KEY='12955008668c12c07496b04132f9ce44';
+ async function loadGenres(){try{const kind=currentType||'movie';const r=await fetch('https://api.themoviedb.org/3/genre/'+kind+'/list?api_key='+TMDB_KEY);if(!r.ok)throw new Error('Genre request failed');const d=await r.json();genreFilter.innerHTML='<option value="">All genres</option>'+(d.genres||[]).map(g=>'<option value="'+g.id+'">'+g.name+'</option>').join('')}catch(e){genreRow.hidden=true}}
+ genreFilter.addEventListener('change',async()=>{const genre=genreFilter.value;if(!genre){loadTrending();return}setLoading();try{const r=await fetch('https://api.themoviedb.org/3/discover/'+currentType+'?api_key='+TMDB_KEY+'&with_genres='+encodeURIComponent(genre)+'&sort_by=popularity.desc');if(!r.ok)throw new Error('Could not load this genre');const d=await r.json();updateHeader('Popular <em>'+genreFilter.options[genreFilter.selectedIndex].text+'</em>');renderGrid(d.results||[])}catch(e){grid.innerHTML='<div class="state-msg">Could not load this genre. Please try again.</div>'}});
+ const originalSwitch=window.switchType;if(typeof originalSwitch==='function'){window.switchType=function(kind){genreFilter.value='';const result=originalSwitch.apply(this,arguments);loadGenres();return result}}
+ loadGenres();
+ const href=x=>'moviesviewer.html?type='+encodeURIComponent(x.type)+'&id='+encodeURIComponent(x.id)+'&title='+encodeURIComponent(x.title||'Now Playing')+'&poster='+encodeURIComponent(x.poster||'')+(x.type==='tv'?'&season='+encodeURIComponent(x.season||1)+'&episode='+encodeURIComponent(x.episode||1):'');
  function draw(){
   shelves.innerHTML='';
   [['Continue watching',read(PROGRESS).filter(x=>x.progress>2&&x.progress<95).sort((a,b)=>(b.updated||0)-(a.updated||0))],['My list',read(FAV)],['Recently viewed',read(RECENT)]].forEach(([name,items])=>{

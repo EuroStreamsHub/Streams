@@ -34,6 +34,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .movie-fav{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(5,5,8,.78);color:#fff;font-size:1rem;cursor:pointer;z-index:3}
 .movie-fav[aria-pressed="true"]{color:#ff7897;border-color:#ff7897}
 .filter-btn.finished-active{background:rgba(155,117,255,.18)!important;border-color:#9b75ff!important;color:#e4d9ff!important}
-.site-error{margin:14px 4%;padding:14px 16px;border:1px solid rgba(255,120,151,.3);border-radius:12px;background:rgba(255,85,125,.08);color:#ffc0ce;font-size:.84rem}
+.player-status{width:92%;margin:10px auto 14px;color:var(--sh-muted);font-size:.76rem;line-height:1.5}.site-error{margin:14px 4%;padding:14px 16px;border:1px solid rgba(255,120,151,.3);border-radius:12px;background:rgba(255,85,125,.08);color:#ffc0ce;font-size:.84rem}
 @media(max-width:720px){.site-nav-links{gap:2px}.site-nav-links a{padding:7px 8px;font-size:.68rem}.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding-left:3%;padding-right:3%}.movie-shelves{padding-left:3%;padding-right:3%}.movie-shelf-card{flex-basis:112px}.movie-shelf-card img{width:112px}header,body>nav{flex-wrap:wrap!important}.site-nav-links{order:5;width:100%;justify-content:center;margin:2px 0 0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

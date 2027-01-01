@@ -428,6 +428,7 @@ main{position:relative}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
+.player-sources{width:95%;max-width:1100px;margin:0 auto 12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.player-sources>span{font-size:.66rem;letter-spacing:2px;color:var(--muted);font-weight:700;margin-right:5px}.player-source{border:1px solid var(--border);background:rgba(255,255,255,.045);color:var(--text);padding:9px 15px;border-radius:10px;font-weight:700;cursor:pointer}.player-source.active{background:linear-gradient(110deg,#805de0,#d94f82);border-color:transparent;color:white}.player-source:focus-visible{outline:2px solid #b99aff;outline-offset:3px}@media(max-width:600px){.player-sources{width:94%}}
 </style>
 <link rel="stylesheet" href="style.css">
 <style>.player-status{width:95%;max-width:1100px;margin:12px auto 0;color:#aaa8b7;font-size:.82rem;line-height:1.6}.player-status.error{color:#ffb3c3}.series-section{margin-bottom:3rem}.ep-btn{min-width:44px}.ep-btn.active{background:linear-gradient(110deg,#9b75ff,#ff557d)!important;border-color:transparent!important}</style>
@@ -474,6 +475,8 @@ main{position:relative}
 <!-- ─────────────────────────
      PLAYER
 ───────────────────────── -->
+
+<div class="player-sources" role="group" aria-label="Playback source"><span>PLAYBACK SOURCE</span><button type="button" class="player-source active" data-source="vidarium" aria-pressed="true">Vidarium</button><button type="button" class="player-source" data-source="2embed" aria-pressed="false">2Embed</button></div>
 
 <div class="player-wrap">
 
@@ -534,6 +537,8 @@ main{position:relative}
 <script>
 const TMDB_KEY="12955008668c12c07496b04132f9ce44";
 const VIDARIUM="https://vidarium.st";
+const TWOEMBED="https://www.2embed.cc";
+let activeSource=params.get("source")==="2embed"?"2embed":"vidarium";
 const params=new URLSearchParams(location.search);
 const type=params.get("type")==="tv"?"tv":"movie";
 const id=params.get("id")||params.get("tmdb")||params.get("imdb");
@@ -552,11 +557,25 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}ca
 function setStatus(message,isError=false){statusEl.textContent=message;statusEl.classList.toggle("error",isError)}
 function showLoader(){loader.style.display="flex";setStatus("Loading player…");clearTimeout(loadTimer);loadTimer=setTimeout(()=>{loader.style.display="none";setStatus("The player is taking longer than expected. You can retry or try another server inside the player.",true)},25000)}
 function playerUrl(season,episode){
- // Use Vidarium's documented URL pattern directly. Keep options minimal.
- const base=type==="tv"
+ if(activeSource==="2embed"){
+  return type==="tv"
+   ? TWOEMBED+"/embedtv/"+encodeURIComponent(id)+"/"+Number(season)+"/"+Number(episode)
+   : TWOEMBED+"/embed/"+encodeURIComponent(id);
+ }
+ return type==="tv"
   ? VIDARIUM+"/embed/tv/"+encodeURIComponent(id)+"/"+Number(season)+"/"+Number(episode)
   : VIDARIUM+"/embed/movie/"+encodeURIComponent(id);
- return base;
+}
+function setActiveSource(source){
+ activeSource=source==="2embed"?"2embed":"vidarium";
+ document.querySelectorAll(".player-source").forEach(button=>{
+  const active=button.dataset.source===activeSource;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
+ params.set("source",activeSource);
+ history.replaceState({}, "",location.pathname+"?"+params.toString());
+ setPlayer(selectedSeason,selectedEpisode);
 }
 function setPlayer(season,episode){
  if(type==="tv"){selectedSeason=Number(season);selectedEpisode=Number(episode);params.set("season",selectedSeason);params.set("episode",selectedEpisode);history.replaceState({}, "",location.pathname+"?"+params.toString())}
@@ -600,6 +619,7 @@ async function loadEpisodes(preferred=selectedEpisode){
 }
 async function init(){
  titleElement.textContent=title;contentLabel.textContent=type==="tv"?"Series":"Film";document.title="STREAM HUB | "+title;
+document.querySelectorAll(".player-source").forEach(button=>{const active=button.dataset.source===activeSource;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active))});
  if(!id){loader.style.display="none";setStatus("This title is missing its TMDB or IMDb ID. Return to Movies & Series and open it again.",true);return}
  if(type==="tv"&&!params.has("season")){const saved=read(PROGRESS_KEY).find(x=>x.key===type+":"+id);if(saved){selectedSeason=Number(saved.season||1);selectedEpisode=Number(saved.episode||1)}}
  saveRecent();
@@ -617,6 +637,7 @@ async function init(){
  }catch(error){loader.style.display="none";setStatus("Could not load series information. Please go back and try again.",true);console.error(error)}
 }
 seasonSelect.addEventListener("change",()=>{selectedEpisode=1;loadEpisodes(1)});
+document.querySelectorAll(".player-source").forEach(button=>button.addEventListener("click",()=>setActiveSource(button.dataset.source)));
 player.addEventListener("load",()=>{clearTimeout(loadTimer);loader.style.display="none";setStatus("Player loaded · if playback does not start, choose a server inside the player.");});
 window.addEventListener("message",event=>{
  if(event.origin!==VIDARIUM||event.data?.type!=="vidarium")return;

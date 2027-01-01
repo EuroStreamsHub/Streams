@@ -1237,7 +1237,7 @@ try {
 const isFav = m => favs.has(m._fk);
 let teamFavs = new Set();
 try { teamFavs = new Set(JSON.parse(localStorage.getItem(TEAM_FAV_KEY) || "[]")); } catch (e) {}
-const teamsOf = m => String(m.name || "").split(/\\s+vs\\s+/i).map(x => x.trim()).filter(Boolean);
+const teamsOf = m => String(m.name || "").split(/\s+vs\s+/i).map(x => x.trim()).filter(Boolean);
 const followsTeam = m => teamsOf(m).some(t => teamFavs.has(t.toLowerCase()));
 const favCmp = (a, b) => (isFav(b) ? 1 : 0) - (isFav(a) ? 1 : 0);
 

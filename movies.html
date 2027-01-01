@@ -354,13 +354,13 @@ const IMG_LARGE = "https://image.tmdb.org/t/p/w780";
 let currentType = 'movie';
 let searchTimeout = null;
 
-async function playContent(id, title) {
+async function playContent(id, title, poster) {
   if (currentType === 'movie') {
     const res  = await fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${API_KEY}`);
     const data = await res.json();
-    location.href = `moviesviewer.html?type=movie&id=${id}&title=${encodeURIComponent(title)}`;
+    location.href = `moviesviewer.html?type=movie&id=${id}&title=${encodeURIComponent(title)}&poster=${encodeURIComponent(poster || '')}`;
   } else {
-    location.href = `moviesviewer.html?type=tv&id=${id}&title=${encodeURIComponent(title)}`;
+    location.href = `moviesviewer.html?type=tv&id=${id}&title=${encodeURIComponent(title)}&poster=${encodeURIComponent(poster || '')}`;
   }
 }
 
@@ -449,7 +449,7 @@ function renderGrid(list) {
         </div>
       </div>
     `;
-    card.onclick = () => playContent(item.id, title);
+    card.onclick = () => playContent(item.id, title, poster);
     grid.appendChild(card);
   });
 }

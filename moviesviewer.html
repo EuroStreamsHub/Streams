@@ -496,7 +496,8 @@ main{position:relative}
   </div>
 
 </div>
-<div class="player-status" id="playerStatus" role="status" aria-live="polite">Connecting to player…</div>
+<div class="player-status" id="playerStatus" role="status" aria-live="polite">Connecting to Vidarium…</div>
+<div class="player-status"><a id="directPlayerLink" href="https://vidarium.st" target="_blank" rel="noopener noreferrer">Open player directly on Vidarium ↗</a></div>
 
 
 <!-- ─────────────────────────
@@ -551,12 +552,18 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}ca
 function setStatus(message,isError=false){statusEl.textContent=message;statusEl.classList.toggle("error",isError)}
 function showLoader(){loader.style.display="flex";setStatus("Loading player…");clearTimeout(loadTimer);loadTimer=setTimeout(()=>{loader.style.display="none";setStatus("The player is taking longer than expected. You can retry or try another server inside the player.",true)},25000)}
 function playerUrl(season,episode){
- const opts=new URLSearchParams({color:"a78bfa",autoplay:"1",autonext:"1",episodes:"0",resume:"1",radius:"12"});
- return type==="tv"?VIDARIUM+"/embed/tv/"+encodeURIComponent(id)+"/"+season+"/"+episode+"?"+opts:VIDARIUM+"/embed/movie/"+encodeURIComponent(id)+"?"+opts;
+ // Use Vidarium's documented URL pattern directly. Keep options minimal.
+ const base=type==="tv"
+  ? VIDARIUM+"/embed/tv/"+encodeURIComponent(id)+"/"+Number(season)+"/"+Number(episode)
+  : VIDARIUM+"/embed/movie/"+encodeURIComponent(id);
+ return base+"?color=a78bfa&radius=12";
 }
 function setPlayer(season,episode){
  if(type==="tv"){selectedSeason=Number(season);selectedEpisode=Number(episode);params.set("season",selectedSeason);params.set("episode",selectedEpisode);history.replaceState({}, "",location.pathname+"?"+params.toString())}
- showLoader();player.src=playerUrl(selectedSeason,selectedEpisode);
+ const url=playerUrl(selectedSeason,selectedEpisode);
+ document.getElementById("directPlayerLink").href=url;
+ showLoader();
+ player.src=url;
 }
 function updateProgress(data){
  const record={key:type+":"+id,title,poster,type,id:String(id),season:Number(data.season||selectedSeason||1),episode:Number(data.episode||selectedEpisode||1),time:Number(data.time||0),duration:Number(data.duration||0),progress:Number(data.progress||((data.duration?data.time/data.duration*100:0))),updated:Date.now()};
@@ -621,7 +628,7 @@ window.addEventListener("message",event=>{
  }
  else if(d.event==="episode"){selectedSeason=Number(d.season||selectedSeason);selectedEpisode=Number(d.episode||selectedEpisode);updateEpisodeActive(selectedSeason,selectedEpisode);updateProgress(d)}
  else if(d.event==="server")setStatus("Streaming server: "+(d.server||"changed"));
- else if(d.event==="error"){clearTimeout(loadTimer);loader.style.display="none";setStatus("Vidarium could not find a playable source for this title or episode. Try another server in the player, or return later.",true)}
+ else if(d.event==="error"){clearTimeout(loadTimer);loader.style.display="none";setStatus("Vidarium reported: "+(d.reason||"no playable source")+". Try opening the player directly or choose another title.",true)}
 });
 init();
 </script>

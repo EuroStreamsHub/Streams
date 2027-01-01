@@ -820,6 +820,8 @@ main{position:relative}
 
 </style>
 <link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#09090d">
 </head>
 
 <body>
@@ -1150,6 +1152,7 @@ async function loadMatches() {
 
 function statusOf(m) {
 
+  if (m.finished) return "past";
   if (Number(m.always_live) === 1) {
     return "live";
   }
@@ -1667,6 +1670,7 @@ async function loadMatches2() {
         league: e.league || "",
         starts_at: e.kickoff,
         always_live: e.live ? 1 : 0,
+        finished: !!e.finished,
         ends_at: 0,
         _badges: [e.home_badge, e.away_badge].filter(Boolean),
         _sources: [

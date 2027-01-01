@@ -1244,7 +1244,7 @@ function saveState() {
   try {
     localStorage.setItem(
       STATE_KEY,
-      JSON.stringify({ source, sport, country, date })
+      JSON.stringify({ source, sport, country, date, mode })
     );
   } catch (e) {}
 }

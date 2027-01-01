@@ -617,7 +617,7 @@ async function init(){
  }catch(error){loader.style.display="none";setStatus("Could not load series information. Please go back and try again.",true);console.error(error)}
 }
 seasonSelect.addEventListener("change",()=>{selectedEpisode=1;loadEpisodes(1)});
-player.addEventListener("load",()=>{ /* Vidarium ready event controls the loader state. */ });
+player.addEventListener("load",()=>{clearTimeout(loadTimer);loader.style.display="none";setStatus("Player loaded · if playback does not start, choose a server inside the player.");});
 window.addEventListener("message",event=>{
  if(event.origin!==VIDARIUM||event.data?.type!=="vidarium")return;
  const d=event.data;

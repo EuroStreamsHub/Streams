@@ -594,6 +594,7 @@ async function loadEpisodes(preferred=selectedEpisode){
 async function init(){
  titleElement.textContent=title;contentLabel.textContent=type==="tv"?"Series":"Film";document.title="STREAM HUB | "+title;
  if(!id){loader.style.display="none";setStatus("This title is missing its TMDB or IMDb ID. Return to Movies & Series and open it again.",true);return}
+ if(type==="tv"&&!params.has("season")){const saved=read(PROGRESS_KEY).find(x=>x.key===type+":"+id);if(saved){selectedSeason=Number(saved.season||1);selectedEpisode=Number(saved.episode||1)}}
  saveRecent();
  if(type!=="tv"){setPlayer(1,1);return}
  seriesSection.style.display="block";

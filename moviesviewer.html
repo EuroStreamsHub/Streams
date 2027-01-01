@@ -556,7 +556,7 @@ function playerUrl(season,episode){
  const base=type==="tv"
   ? VIDARIUM+"/embed/tv/"+encodeURIComponent(id)+"/"+Number(season)+"/"+Number(episode)
   : VIDARIUM+"/embed/movie/"+encodeURIComponent(id);
- return base+"?color=a78bfa&radius=12";
+ return base;
 }
 function setPlayer(season,episode){
  if(type==="tv"){selectedSeason=Number(season);selectedEpisode=Number(episode);params.set("season",selectedSeason);params.set("episode",selectedEpisode);history.replaceState({}, "",location.pathname+"?"+params.toString())}

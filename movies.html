@@ -316,6 +316,8 @@ main{position:relative}
 
 </style>
 <link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#09090d">
 </head>
 <body>
 
@@ -372,10 +374,16 @@ function switchType(type) {
 
 async function loadTrending() {
   setLoading();
-  const res  = await fetch(`https://api.themoviedb.org/3/trending/${currentType}/week?api_key=${API_KEY}`);
-  const data = await res.json();
-  updateHeader(`Trending <em>${currentType === 'movie' ? 'Movies' : 'Series'}</em>`);
-  renderGrid(data.results);
+  try {
+    const res = await fetch(`https://api.themoviedb.org/3/trending/${currentType}/week?api_key=${API_KEY}`);
+    if (!res.ok) throw new Error('TMDB returned HTTP ' + res.status);
+    const data = await res.json();
+    updateHeader(`Trending <em>${currentType === 'movie' ? 'Movies' : 'Series'}</em>`);
+    renderGrid(data.results);
+  } catch (error) {
+    document.getElementById('grid').innerHTML = '<div class="state-msg">Could not load titles. Check your connection and try again.</div>';
+    console.error('Trending request failed:', error);
+  }
 }
 
 function handleSearch() {
@@ -384,10 +392,16 @@ function handleSearch() {
   clearTimeout(searchTimeout);
   searchTimeout = setTimeout(async () => {
     setLoading();
-    const res  = await fetch(`https://api.themoviedb.org/3/search/${currentType}?api_key=${API_KEY}&query=${encodeURIComponent(q)}`);
-    const data = await res.json();
-    updateHeader(`Results for <em>"${q}"</em>`);
-    renderGrid(data.results);
+    try {
+      const res = await fetch(`https://api.themoviedb.org/3/search/${currentType}?api_key=${API_KEY}&query=${encodeURIComponent(q)}`);
+      if (!res.ok) throw new Error('TMDB returned HTTP ' + res.status);
+      const data = await res.json();
+      updateHeader(`Results for <em>"${q}"</em>`);
+      renderGrid(data.results);
+    } catch (error) {
+      document.getElementById('grid').innerHTML = '<div class="state-msg">Search failed. Please try again.</div>';
+      console.error('Search request failed:', error);
+    }
   }, 300);
 }
 
@@ -423,6 +437,10 @@ function renderGrid(list) {
 
     const card = document.createElement('div');
     card.className = 'card';
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", "Play " + title);
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); playContent(item.id, title, poster); } });
     card.dataset.id = item.id;
     card.dataset.type = currentType;
     card.dataset.title = title;

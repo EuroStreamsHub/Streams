@@ -555,7 +555,7 @@ function playerUrl(season,episode){
  // Use Vidarium's documented URL pattern directly. Keep options minimal.
  const base=type==="tv"
   ? VIDARIUM+"/embed/tv/"+encodeURIComponent(id)+"/"+Number(season)+"/"+Number(episode)
-  : VIDARIUM+"/m/"+encodeURIComponent(id);
+  : VIDARIUM+"/embed/movie/"+encodeURIComponent(id);
  return base;
 }
 function setPlayer(season,episode){

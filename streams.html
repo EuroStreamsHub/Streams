@@ -388,7 +388,15 @@
     }
   }
 
-  /* ── PLAYER VIEW ── */
+  document.getElementById("btnFinished").onclick = function() {
+  document.querySelectorAll(".filter-btn").forEach(b => b.className = "filter-btn");
+  if (mode === "finished") mode = "all";
+  else { mode = "finished"; this.classList.add("finished-active"); }
+  saveState();
+  render();
+};
+
+/* ── PLAYER VIEW ── */
   .player-top {
     display: flex;
     align-items: center;
@@ -819,6 +827,7 @@ main{position:relative}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
 </style>
+<link rel="stylesheet" href="style.css">
 </head>
 
 <body>
@@ -871,6 +880,12 @@ main{position:relative}
       class="filter-btn"
       id="btnSoon">
       ⏱ Soon
+    </button>
+
+    <button
+      class="filter-btn"
+      id="btnFinished">
+      Finished
     </button>
 
   </div>
@@ -1120,9 +1135,7 @@ async function loadMatches() {
         );
 
     matches =
-      all.filter(
-        m => statusOf(m) !== "past"
-      );
+      all;
 
     document.getElementById('lastUpdate').textContent =
       'Updated ' +
@@ -1428,8 +1441,10 @@ function render() {
   if (source === 2 && sport !== "all") {
     list = list.filter(m => m.category_name === sport);
   }
-  if (mode === "live") list = list.filter(isLive);
-  if (mode === "soon") list = list.filter(isSoon);
+  if (mode === "finished") list = list.filter(m => statusOf(m) === "past");
+  else if (mode === "live") list = list.filter(isLive);
+  else if (mode === "soon") list = list.filter(isSoon);
+  else list = list.filter(m => statusOf(m) !== "past");
 
   /* favourites first, then live, then by kickoff */
   list.sort((a, b) =>
@@ -1625,7 +1640,6 @@ async function loadMatches2() {
     );
 
     matches2 = (data.events || [])
-      .filter(e => !e.finished)
       .map(e => ({
         _fk: "s2:" + e.id,
         name: `${e.home} vs ${e.away}`,
@@ -1861,6 +1875,7 @@ try {
   country = st.country || "all";
   date = st.date || date;
   startSource = [1, 2, 3].includes(st.source) ? st.source : 1;
+  mode = ["all","live","soon","finished"].includes(st.mode) ? st.mode : "all";
 } catch (e) {}
 
 buildDateMenu();
@@ -1875,5 +1890,6 @@ setInterval(() => {
 }, 60000);
 </script>
 
+<script src="site.js"></script>
 </body>
 </html>

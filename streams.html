@@ -986,12 +986,14 @@ main{position:relative}
         </div>
 
         <iframe
-          id="player" allow="autoplay; fullscreen" allowfullscreen>
+          id="player" title="Live sports stream player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen>
         </iframe>
 
       </div>
 
     </div>
+
+    <div class="player-status" id="playerStatus" role="status" aria-live="polite">Choose a stream source to begin.</div>
 
     <div class="channels-wrap">
 
@@ -1185,6 +1187,13 @@ function escapeAttr(value) {
 
 
 /* ── KICKOFF FORMAT ── */
+
+function formatCountdown(ts) {
+  const seconds = Math.max(0, Number(ts) - NOW());
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return hours ? `Starts in ${hours}h ${minutes}m` : `Starts in ${Math.max(1, minutes)}m`;
+}
 
 function formatKickoff(ts) {
 
@@ -1391,7 +1400,7 @@ function buildMatchCard(m) {
       <div class="card-meta">
         ${badge}
         <span class="card-time">
-          ${m.starts_at ? formatKickoff(m.starts_at) : ''}
+          ${m.starts_at ? formatKickoff(m.starts_at) + (statusOf(m) === 'upcoming' ? ' · ' + formatCountdown(m.starts_at) : '') : ''}
         </span>
       </div>
       ${leagueHTML}
@@ -1536,6 +1545,8 @@ const playerEl    = document.getElementById("player");
 const loaderEl    = document.getElementById("loader");
 const mirrorGrid  = document.getElementById("mirrorGrid");
 const playerTitle = document.getElementById("playerTitle");
+const playerStatus = document.getElementById("playerStatus");
+let playerLoadTimer = null;
 
 function loadChannel(url, btn) {
 
@@ -1555,7 +1566,14 @@ function loadChannel(url, btn) {
 }
 
 playerEl.onload = () => {
+  clearTimeout(playerLoadTimer);
   loaderEl.style.display = "none";
+  if (playerStatus) playerStatus.textContent = "Source loaded. If playback does not start, select another source below.";
+};
+playerEl.onerror = () => {
+  clearTimeout(playerLoadTimer);
+  loaderEl.style.display = "none";
+  if (playerStatus) playerStatus.textContent = "Could not load this source. Select another source below.";
 };
 
 function openPlayer(title, sources) {
@@ -1571,6 +1589,7 @@ function openPlayer(title, sources) {
       '<div class="no-sources">No stream sources available.</div>';
 
     playerEl.src = "";
+    if (playerStatus) playerStatus.textContent = "No stream sources are available for this event.";
 
   } else {
 
